@@ -9,7 +9,8 @@
 # Optional environment overrides:
 #   STACK_NAME, AWS_REGION, ENCOMPASS_INSTANCE, ENCOMPASS_CLIENT_ID,
 #   ENCOMPASS_CLIENT_SECRET, TITLE_INVITE_CODE, BROKER_INVITE_CODE,
-#   APPRAISAL_INVITE_CODE, TITLE_PERSONA, BROKER_PERSONA, APPRAISAL_PERSONA,
+#   APPRAISAL_INVITE_CODE, TITLE_AUTHORIZED_USER, BROKER_AUTHORIZED_USER,
+#   APPRAISAL_AUTHORIZED_USER, INVITE_BINDINGS,
 #   TEMPLATE_REF, TEMPLATE_SHA256, TEMPLATE_URL, ARTIFACT_BUCKET
 #
 # The template is fetched from the pinned v0.2.0 release tag and verified against
@@ -79,9 +80,19 @@ fi
 TITLE_INVITE_CODE="${TITLE_INVITE_CODE:-$(openssl rand -hex 24)}"
 BROKER_INVITE_CODE="${BROKER_INVITE_CODE:-$(openssl rand -hex 24)}"
 APPRAISAL_INVITE_CODE="${APPRAISAL_INVITE_CODE:-$(openssl rand -hex 24)}"
-TITLE_PERSONA="${TITLE_PERSONA:-api_title_template}"
-BROKER_PERSONA="${BROKER_PERSONA:-api_broker_template}"
-APPRAISAL_PERSONA="${APPRAISAL_PERSONA:-api_appraisal_template}"
+# The invite's pre-authorized Encompass login. There is deliberately no default:
+# an empty value makes the stack reject every enrollment for that role instead of
+# silently authorizing a shared template account. *_AUTHORIZED_USER wins over the
+# legacy *_PERSONA name so existing env files keep working.
+TITLE_PERSONA="${TITLE_AUTHORIZED_USER:-${TITLE_PERSONA:-}}"
+BROKER_PERSONA="${BROKER_AUTHORIZED_USER:-${BROKER_PERSONA:-}}"
+APPRAISAL_PERSONA="${APPRAISAL_AUTHORIZED_USER:-${APPRAISAL_PERSONA:-}}"
+
+if [ -z "$TITLE_PERSONA" ] || [ -z "$BROKER_PERSONA" ] || [ -z "$APPRAISAL_PERSONA" ]; then
+  say "${YELLOW}[WARN] No authorized Encompass login set for at least one role.${NC}"
+  say "${YELLOW}       Those invite links will reject enrollment until you set TITLE_AUTHORIZED_USER,"
+  say "       BROKER_AUTHORIZED_USER, APPRAISAL_AUTHORIZED_USER (or *_PERSONA) and update the stack.${NC}"
+fi
 
 say "${GREEN}Role invite codes are ready (printed with links after deployment).${NC}"
 
@@ -190,5 +201,5 @@ say "\n${YELLOW}Portal:${NC} ${GREEN}${PORTAL_URL}${NC}"
 say "${YELLOW}Title invite:${NC}     ${GREEN}${PORTAL_URL}?role=title&code=${TITLE_INVITE_CODE}${NC}"
 say "${YELLOW}Broker invite:${NC}    ${GREEN}${PORTAL_URL}?role=broker&code=${BROKER_INVITE_CODE}${NC}"
 say "${YELLOW}Appraisal invite:${NC} ${GREEN}${PORTAL_URL}?role=appraisal&code=${APPRAISAL_INVITE_CODE}${NC}"
-say "${YELLOW}Personas:${NC} title=${TITLE_PERSONA} broker=${BROKER_PERSONA} appraisal=${APPRAISAL_PERSONA}"
+say "${YELLOW}Authorized users:${NC} title=${TITLE_PERSONA:-<unset>} broker=${BROKER_PERSONA:-<unset>} appraisal=${APPRAISAL_PERSONA:-<unset>}"
 say "${RED}These links are bearer secrets. Share each role's link only with that role's partners, and reuse the same codes on stack updates.${NC}"

@@ -809,7 +809,7 @@ BLOCKED by missing credentials and are not claimed.
   is reported in the delivery response; no code or template changed after the
   verified release commit.
 
-## 2026-11-16 — Parity research recorded for documents, conditions, and loan submission
+## 2026-12-01 — Parity research recorded for documents, conditions, and loan submission
 
 - Wrote `docs/parity-implementation-notes.md`: the Encompass shapes that back family parity — `POST /v1/loans`
   registration with a `loanFolder`, `PATCH /v1/loans/{id}/application`, milestone `finish`/`unfinish`, eFolder
@@ -822,7 +822,7 @@ BLOCKED by missing credentials and are not claimed.
   from research rather than from scratch.
 - Daily check: zero open issues, zero open PRs, and zero closed issues on this repo.
 
-## 2026-11-16 — Per-key bound Encompass user replaces shared persona impersonation
+## 2026-12-01 — Per-key bound Encompass user replaces shared persona impersonation
 
 **Problem.** The key resolved to a tenant whose `encompassUserId` was a shared template
 persona from `PERSONA_*`. Every broker key acted as one account, so any caller holding a
@@ -854,7 +854,7 @@ organization, and guessing an Encompass field code would violate this repo's no-
 field rule. Vendor enforcement is the control today. `PERSONA_*` remains only because the
 template and deploy script still publish it; it grants nothing.
 
-## 2026-11-16 — Enrollment now requires lender entitlement, not just a reachable login
+## 2026-12-01 — Enrollment now requires lender entitlement, not just a reachable login
 
 **The hole.** The previous change proved the requested login was real and impersonable, but
 not that the caller was entitled to it. Anyone holding an invite link could type any login
@@ -880,3 +880,24 @@ template account.
 foreign login is refused with no token minted and no stored key, an omitted login resolves to
 the invite's login, an unbound invite fails closed, and a JSON binding authorizes only the
 login it names. Template regenerated at 108,533 bytes with a refreshed digest pin.
+
+## 2026-12-01 — Backlog scaffolded as tracked issues; deploy-time default removed
+
+**Defect found while checking notes.** `deploy.sh` still defaulted the authorized logins to
+`api_title_template` / `api_broker_template` / `api_appraisal_template`, and the parameter
+mapping falls back to those variables, so a fresh deployment would have authorized a shared
+template account — silently undoing the entitlement work. The defaults are gone; an unset
+value now deploys as empty, which rejects every enrollment for that role, and the script
+warns loudly and prints `<unset>` instead of a template login.
+
+**Doc drift.** README claims that contradicted the new model were corrected: the portal form
+is invite-locked rather than persona-locked, storage holds per-user tokens, invite codes are
+bound to one login rather than minting "title-persona keys", and the security note now says
+the acting login comes from the invite and a mismatch is rejected (it previously said a
+client-supplied `encompassUserId` was ignored).
+
+**Backlog.** Filed as issues #1 (revocable invite records), #2 (gateway-side ownership
+guard, blocked on the owner field), and #3 (live-tenant evidence). `todo.md` now carries a
+Tracked tasks section pointing at them.
+
+**Verification.** `npm run verify` → **98 tests, 98 pass, 0 fail**; `bash -n deploy.sh` clean.

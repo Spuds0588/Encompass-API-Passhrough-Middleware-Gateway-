@@ -1,5 +1,14 @@
 # todo.md — Encompass API Passthrough Gateway MVP
 
+## Tracked tasks (GitHub issues)
+
+Repo-local tracking stays here; each item below also has an issue so outside contributors can see and
+pick up the work. Implemented work moves to `[x]` here and the issue is closed in the same change.
+
+- [ ] [#1](../../issues/1) Replace static invite codes with revocable, expiring invite records — expiry, revocation, `maxUses`, admin mint/revoke routes, table-backed `resolveInvite` with config fallback
+- [ ] [#2](../../issues/2) Gateway-side loan ownership guard — BLOCKED on a confirmed owner field; `404` on denial, applies to every loan-scoped route
+- [ ] [#3](../../issues/3) Live-tenant evidence for the bound-user model — BLOCKED on tenant access; covers user creation, `apiUser` semantics, impersonation, and the documented token exchange
+
 Legend: `[x]` done and verified · `[ ]` open · `BLOCKED` needs AWS/Encompass access.
 
 ## Priority order (2026-11-06)

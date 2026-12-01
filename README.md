@@ -24,7 +24,7 @@ It prints:
 - `HealthUrl`
 - `FieldsUrl`
 - three ready-to-share role links, for example
-  `...?role=title&code=...`, plus the persona each role uses
+  `...?role=title&code=...`, plus the Encompass login each invite authorizes
 
 The invite codes are bearer secrets. The script prints each one once; save them
 and pass the same values back through the environment on stack updates so
@@ -120,7 +120,7 @@ verification that did not happen.
 ## Architecture
 
 ```text
-Vendor ──invite link──► GET  /portal?role=title&code=... → persona-locked form
+Vendor ──invite link──► GET  /portal?role=title&code=... → invite-locked form
 Vendor ──x-api-key────► API Gateway (usage plan)
                          ├── POST /portal          → invite code → API key + tenant
                          ├── GET  /health          → unauthenticated health
@@ -142,7 +142,7 @@ Vendor ──x-api-key────► API Gateway (usage plan)
                               SQS FIFO (group = loan) ─┘─► Lambda worker ──► Encompass
                                                              (5 attempts, then DLQ)
 
-Storage: DynamoDB tenants + persona tokens + jobs (TTL) · Secrets Manager (client secret)
+Storage: DynamoDB tenants + per-user tokens + jobs (TTL) · Secrets Manager (client secret, actor)
 ```
 
 ## API
@@ -151,7 +151,7 @@ Storage: DynamoDB tenants + persona tokens + jobs (TTL) · Secrets Manager (clie
 | --- | --- | --- | --- |
 | `GET` | `/health` | none | `{ "status": "ok" }` |
 | `GET` | `/portal` | none (page only) | HTML invite landing page + field cheat sheet |
-| `GET` | `/portal?role=title&code=...` | invite code | HTML form locked to the role's persona |
+| `GET` | `/portal?role=title&code=...` | invite code | HTML form locked to the invite's authorized user |
 | `POST` | `/portal` | `{ role, code }` in body | `{ message, apiKey, tenantName, email, role, encompassUserId }` |
 | `GET` | `/v1/fields?ids=11,646,CX.TITLE.STATUS` | `x-api-key` | `{ "11": { description, type, readOnly?, fieldLock? }, ... }` |
 | `GET` | `/v1/loans/{id}?fields=11,12,1109` | `x-api-key` | `{ id, fields: { ... }, _cached }` |
@@ -430,9 +430,12 @@ aws sqs purge-queue --queue-url "$DLQ_URL"
 
 ### API key and invite lifecycle
 
-Invite codes are shared per role, not single-use. A title invite can be used by
-multiple title partners and only mints title-persona keys. There is no
-self-service revocation or invitation-management UI.
+Invite codes are not single-use. Each code is bound to one pre-authorized
+Encompass login, so a title invite can only mint a key acting as that login, and a
+key minted from it therefore reaches only that login's loans. Several partners can
+share a role code only if they share a login — for one code per brokerage, use
+`InviteBindings`. There is no self-service revocation or invitation-management UI;
+see the tracked task for revocable invite records.
 
 Rotate a role by redeploying with a new 24+ character invite code. Existing API
 keys keep working; the old invite URL stops working immediately:
@@ -514,8 +517,10 @@ remaining deletion, alarm, and offboarding work.
 
 - Provisioning fails closed unless the role's invite code is configured and
   matches; comparisons are timing-safe. Unknown or unset roles are rejected.
-- The Encompass persona is selected from the server-side role table; a
-  client-supplied `encompassUserId` is ignored.
+- The acting Encompass login comes from the invite, never from the request. A
+  submitted `encompassUserId` that differs from the invite's binding is rejected
+  before the provisioning claim and before any token is minted; an invite with no
+  binding fails closed.
 - Invite links are bearer secrets. They appear in the URL query string by design,
   so treat browser history and shared links as sensitive. The template's API
   Gateway access-log format deliberately excludes query strings. Rotate by
