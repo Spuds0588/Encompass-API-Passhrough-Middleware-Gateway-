@@ -908,3 +908,17 @@ Tracked tasks section pointing at them.
 publishes 1 MB (1,048,576 bytes) for a template body in an S3 object, 51,200 bytes for a request
 body. The constant now matches the quota. The template is far below either, so no template bytes
 changed. `npm run verify` → 98 tests pass.
+
+## 2026-12-07 — Size constants aligned on CloudFormation's exact S3 cap
+
+`scripts/build.js` had been corrected to CloudFormation's exact S3-hosted limit,
+1,048,576 bytes, but `deploy.sh` still rejected anything above 1,000,000 and the
+README, `agents.md`, `llms.txt`, and `todo.md` repeated that number. The script
+now uses 1,048,576 for the same check, the template test pins that constant
+instead of 1,000,000, and the docs state 1,048,576 bytes (1 MB). The template
+itself is unchanged at 101,034 bytes, so the pinned `TEMPLATE_SHA256` still
+verifies against the committed file and the `v0.2.0` tag.
+
+**Verified:** `npm run verify` (98 tests pass) and `bash -n deploy.sh`.
+**Not verified:** no AWS deployment here, so the new ceiling is exercised only by
+the script's own check.

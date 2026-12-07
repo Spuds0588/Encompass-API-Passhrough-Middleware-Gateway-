@@ -20,7 +20,7 @@
 #
 # Templates up to 51,200 bytes deploy directly. Larger templates are uploaded
 # to an S3 bucket (created automatically unless ARTIFACT_BUCKET is set), which
-# raises CloudFormation's template limit to 1,000,000 bytes.
+# raises CloudFormation's template limit to 1,048,576 bytes (1 MB).
 
 set -euo pipefail
 
@@ -118,7 +118,7 @@ if [ "$ACTUAL_SHA256" != "$EXPECTED_SHA256" ]; then
 fi
 
 TEMPLATE_BYTES="$(wc -c < "$TMP_TEMPLATE" | tr -d ' ')"
-if [ "$TEMPLATE_BYTES" -gt 1000000 ]; then
+if [ "$TEMPLATE_BYTES" -gt 1048576 ]; then
   say "${RED}[ERROR] Template is ${TEMPLATE_BYTES} bytes; the S3-hosted CloudFormation limit is 1048576.${NC}"
   exit 1
 fi

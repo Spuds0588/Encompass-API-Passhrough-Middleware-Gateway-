@@ -41,8 +41,8 @@ fork or new release.
 
 The committed template is larger than CloudFormation's 51,200-byte direct-upload
 limit. `deploy.sh` detects that and uploads it to an S3 bucket it creates
-(`ARTIFACT_BUCKET` overrides the name), which allows templates up to 1,000,000
-bytes. If you prefer the console, upload `template.yaml` to S3 first and choose
+(`ARTIFACT_BUCKET` overrides the name), which allows templates up to 1,048,576
+bytes (1 MB). If you prefer the console, upload `template.yaml` to S3 first and choose
 "Amazon S3 URL"; direct "Upload a template file" only works below 51,200 bytes.
 
 ### Smoke test after deploy
@@ -95,7 +95,7 @@ curl -s "$GATEWAY_URL/v1/jobs/$JOB_ID" -H "x-api-key: $KEY"
   keys, attaches them to the usage plan, and stores the tenant mapping.
 - **One-file deployment** — the whole stack lives in a single CloudFormation
   template. When it exceeds 51,200 bytes, `deploy.sh` uploads it to S3
-automatically (1,000,000-byte limit); no Lambda zip or build service is needed.
+  automatically (1,048,576-byte limit); no Lambda zip or build service is needed.
 
 ## Community-supported
 
@@ -575,7 +575,7 @@ remaining deletion, alarm, and offboarding work.
   write allowlist; Encompass persona permissions remain the authorization control.
 - The template is 101,034 bytes, over CloudFormation's 51,200-byte direct-upload
   limit. Use `deploy.sh` (S3-hosted) or upload the template to S3 yourself; the
-  S3-hosted limit is 1,000,000 bytes.
+  S3-hosted limit is 1,048,576 bytes (1 MB).
 - Access logging configures one account-wide API Gateway CloudWatch role
   (`ApiGatewayAccount`). In a shared account, confirm that this does not replace
   a role another stack relies on before deploying.

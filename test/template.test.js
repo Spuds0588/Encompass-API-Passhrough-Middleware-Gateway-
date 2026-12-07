@@ -17,11 +17,11 @@ test("committed template.yaml matches the build", () => {
 
 test("template is within the S3-hosted limit and the deploy path scales past 51,200", () => {
   const bytes = Buffer.byteLength(template);
-  assert.ok(bytes < 1000000, `template.yaml must be < 1000000 bytes, got ${bytes}`);
+  assert.ok(bytes < 1048576, `template.yaml must be < 1048576 bytes, got ${bytes}`);
 
   const deploy = fs.readFileSync(path.join(root, "deploy.sh"), "utf8");
   assert.match(deploy, /--s3-bucket/);
-  assert.match(deploy, /1000000/);
+  assert.match(deploy, /1048576/);
   assert.match(deploy, /ARTIFACT_BUCKET/);
   assert.match(deploy, /51200/);
 });

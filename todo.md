@@ -101,6 +101,7 @@ remain BLOCKED by missing credentials and are not claimed.
 - [x] `deploy.sh` one-line CloudShell installer with outputs (superseded: now generates three role invite codes instead of an admin token)
 - [x] Generated template stays under CloudFormation's 51,200-byte direct-upload limit (50,376 bytes after 2026-11-06 field/writeability work)
 - [x] Size-safe delivery after Phase 9: build enforces 1,000,000 bytes; `deploy.sh` creates/reuses an S3 bucket and passes `--s3-bucket` above 51,200 bytes (template now 101,034 bytes)
+- [x] Size constants aligned on CloudFormation's exact 1,048,576-byte S3-hosted limit: build, `deploy.sh` upper-bound check, template test, README, `agents.md`, and `llms.txt` (2026-12-07)
 
 ## Phase 2 — Token management & impersonation
 
@@ -269,8 +270,8 @@ speculatively.
 - [x] **Decided: keep one self-contained template and host it through S3 when
   needed.** `template.yaml` is now **101,034 bytes**, over the 51,200-byte direct
   limit. `deploy.sh` auto-creates/reuses an artifact bucket and passes
-  `--s3-bucket` (S3-hosted limit 1 MB); the build enforces 1,000,000 bytes and
-  names the delivery mode. Direct console upload is no longer supported for this
+  `--s3-bucket` (S3-hosted limit 1,048,576 bytes); the build enforces that
+  limit and names the delivery mode. Direct console upload is no longer supported for this
   template; use the installer or an S3 URL. No separate hardening stack was
   added.
 

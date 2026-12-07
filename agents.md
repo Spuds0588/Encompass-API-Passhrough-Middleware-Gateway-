@@ -68,7 +68,7 @@ is a shared responsibility. Agents working here must not imply otherwise.
 | `src/gateway.js` | The entire deployed Lambda: portal, reads, write enqueue, job status, SQS worker. Self-contained. |
 | `infra/template.yaml` | CloudFormation source with a `//__GATEWAY_CODE__` placeholder. |
 | `template.yaml` | Generated, committed deployable template. Never edit by hand. |
-| `scripts/build.js` | Inlines the handler into the template, enforces the 1,000,000-byte S3-hosted limit, supports `--check`. |
+| `scripts/build.js` | Inlines the handler into the template, enforces the 1,048,576-byte S3-hosted limit, supports `--check`. |
 | `deploy.sh` | One-line AWS CloudShell deployment; fetches a pinned template release tag, verifies SHA-256, uses TLS-only curl, passes secrets in a protected parameter file, uses `--s3-bucket` above 51,200 bytes, and deploys the stack. |
 | `dev/fake-encompass.js` | Local fake OAuth + loans + schema + eFolder documents + pre-signed uploads/downloads + milestones + enhanced/standard conditions, including 423 lock simulation. |
 | `dev/memory-store.js` | In-memory storage/queue adapter for local runs. Never deployed. |
@@ -236,10 +236,10 @@ npm run dev       # local gateway at :3000 with fake Encompass
 - The deployable artifact is verified in CI on `main`
   (`.github/workflows/ci.yml`) and by fetching the pinned release tag's raw
   `template.yaml` from GitHub, which is exactly what `deploy.sh` downloads.
-- `scripts/build.js` compacts the inlined deploy copy and enforces 1,000,000
-  bytes. The template is 101,034 bytes, above CloudFormation's 51,200-byte direct
-  limit, so `deploy.sh` creates/reuses an S3 bucket and passes `--s3-bucket`
-  (S3-hosted limit: 1 MB). Keep the source formatted; do not hand-edit
+- `scripts/build.js` compacts the inlined deploy copy and enforces 1,048,576
+  bytes (1 MB). The template is 101,034 bytes, above CloudFormation's 51,200-byte
+  direct limit, so `deploy.sh` creates/reuses an S3 bucket and passes
+  `--s3-bucket`. Keep the source formatted; do not hand-edit
   `template.yaml`.
 - To verify for real: run `deploy.sh` in AWS CloudShell, open one printed role
   invite link, provision a key, then `GET /health`, `GET /v1/fields?ids=...`,
