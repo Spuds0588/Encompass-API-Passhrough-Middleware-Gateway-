@@ -119,7 +119,7 @@ fi
 
 TEMPLATE_BYTES="$(wc -c < "$TMP_TEMPLATE" | tr -d ' ')"
 if [ "$TEMPLATE_BYTES" -gt 1000000 ]; then
-  say "${RED}[ERROR] Template is ${TEMPLATE_BYTES} bytes; the S3-hosted CloudFormation limit is 1000000.${NC}"
+  say "${RED}[ERROR] Template is ${TEMPLATE_BYTES} bytes; the S3-hosted CloudFormation limit is 1048576.${NC}"
   exit 1
 fi
 

@@ -19,7 +19,7 @@ const outputPath = path.join(root, "template.yaml");
 const PLACEHOLDER = /^[ \t]*\/\/__GATEWAY_CODE__$/m;
 const INDENT = " ".repeat(9);
 const DIRECT_LIMIT_BYTES = 51200;
-const LIMIT_BYTES = 1000000;
+const LIMIT_BYTES = 1024 * 1024;
 
 const code = fs.readFileSync(codePath, "utf8").trimEnd();
 if (/require\(["']\.\.?\//.test(code)) {

@@ -901,3 +901,10 @@ guard, blocked on the owner field), and #3 (live-tenant evidence). `todo.md` now
 Tracked tasks section pointing at them.
 
 **Verification.** `npm run verify` → **98 tests, 98 pass, 0 fail**; `bash -n deploy.sh` clean.
+
+## 2026-12-01 — S3-hosted ceiling corrected to CloudFormation's 1 MB quota
+
+`scripts/build.js` and `deploy.sh` treated 1,000,000 bytes as the S3-hosted limit; CloudFormation
+publishes 1 MB (1,048,576 bytes) for a template body in an S3 object, 51,200 bytes for a request
+body. The constant now matches the quota. The template is far below either, so no template bytes
+changed. `npm run verify` → 98 tests pass.
